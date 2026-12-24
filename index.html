@@ -6,6 +6,14 @@
 <title>One hour</title>
 <meta name="claude:search" content="An interactive Christmas and New Year greeting made of 173,820 points of light, one for each TCS volunteer. Hold to gather the lights into a tree, look at its rings from above, tap the water for wishes about technology in 2027, then write a name in light and save it as a picture. Night sky to sunrise, with music.">
 <meta name="description" content="173,820 lights, one for each TCS volunteer. A Christmas and New Year experience about the gift of time.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="One hour: a Christmas tree made of 173,820 lights">
+<meta property="og:description" content="One light for each TCS volunteer. Gather them, turn the tree, and write a name in light.">
+<meta property="og:url" content="https://learnermaker.github.io/tcs-xmas-newyear/">
+<meta property="og:image" content="https://learnermaker.github.io/tcs-xmas-newyear/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Anek: drawn in Mumbai by Ek Type, as one family across ten Indian scripts -->
@@ -32,15 +40,17 @@ input[type=range]{width:100%;accent-color:var(--candle);height:28px}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 footer{display:flex;gap:20px;font-size:15px;margin-top:14px;flex-wrap:wrap}
 footer button{pointer-events:auto;padding:8px 0;text-decoration:underline;text-underline-offset:.25em}
+#by{pointer-events:auto;display:flex;align-items:center;gap:7px;padding:8px 0;color:inherit;text-decoration:none;opacity:.75}#by:hover,#by:focus-visible{opacity:1}#by svg{width:1.1em;height:1.1em;margin-top:-.15em}.film #by{font-size:26px;padding:0}
 dialog{max-width:min(620px,92vw);max-height:86vh;border:0;border-radius:18px;padding:30px;background:var(--snow);color:#2b1744;font-size:17px;line-height:1.45}
 dialog::backdrop{background:rgba(16,20,66,.75)}
-dialog h2{margin:0 0 .5em;font-size:28px;font-stretch:88%}dialog a{color:#7b1f4b}dialog li{margin:.55em 0}dialog ul{padding-left:1.1em}
+dialog h2{margin:0 0 .5em;font-size:28px;font-stretch:88%}dialog h3{margin:1.4em 0 .4em;font-size:21px;font-stretch:88%}dialog a{color:#7b1f4b}dialog li{margin:.55em 0}dialog ul{padding-left:1.1em}
+dialog pre{margin:0 0 1em;padding:14px 16px;border-radius:10px;background:var(--night);color:var(--candle);font:14px/1.5 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 @media (min-aspect-ratio:1/1){main{padding-left:6vw}h1{font-size:min(4.7vw,9vh);max-width:9.5em}#sub{font-size:max(18px,1.5vw);max-width:25em}}
-.film #act,.film footer{display:none}
+.film #act,.film footer button{display:none}
 .film main{padding:84px 80px 70px}
 .film h1{font-size:88px}.film #sub{font-size:42px}
-#note{display:none}.film #note{display:block;margin:auto 0 0;font-size:26px;line-height:1.35;text-shadow:0 0 12px #2b1744}
+#note{display:none}.film #note{display:block;white-space:pre-line;margin:auto 0 0;font-size:26px;line-height:1.35;text-shadow:0 0 12px #2b1744}
 </style>
 </head>
 <body>
@@ -49,7 +59,7 @@ dialog h2{margin:0 0 .5em;font-size:28px;font-stretch:88%}dialog a{color:#7b1f4b
   <div aria-live="polite"><h1 id="say"></h1><p id="sub"></p></div>
   <p id="note"></p>
   <div id="act"></div>
-  <footer><button id="snd" aria-pressed="false">Turn sound on</button><button id="src">Where the numbers come from</button></footer>
+  <footer><button id="snd" aria-pressed="false">Turn sound on</button><button id="src">Where the numbers come from</button><button id="how">The idea, and how it was made</button><a id="by" href="https://www.linkedin.com/in/jimseelan" target="_blank" rel="noopener" aria-label="Jimseelan on LinkedIn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 1h16a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3Zm1 8.5V19h3V9.500ZM6.500 4.800a1.750 1.750 0 1 0 0 3.500 1.750 1.750 0 0 0 0-3.500ZM10 9.500V19h3v-5c0-1.500.7-2.300 1.800-2.300S16.300 12.500 16.300 14v5h3v-5.600c0-2.700-1.400-4.100-3.500-4.100-1.300 0-2.200.6-2.800 1.500V9.500Z"/></svg>/jimseelan</a></footer>
 </main>
 <dialog id="dlg" aria-labelledby="dt">
   <h2 id="dt">Where the numbers come from</h2>
@@ -61,6 +71,24 @@ dialog h2{margin:0 0 .5em;font-size:28px;font-stretch:88%}dialog a{color:#7b1f4b
   </ul>
   <p>This is a personal greeting from a TCS employee, not an official TCS publication. Names you type stay on your device.</p>
   <button class="go" onclick="dlg.close()">Close</button>
+</dialog>
+<dialog id="mk" aria-labelledby="mt">
+  <h2 id="mt">What will we do with the time?</h2>
+  <p>In a US survey, people who use generative AI at work said it saved them 5.4% of their hours, or <a href="https://www.stlouisfed.org/on-the-economy/2025/feb/impact-generative-ai-work-productivity" target="_blank" rel="noopener">about two hours in a 40-hour week</a>. A set of experiments found that people who gave time to others <a href="https://pubmed.ncbi.nlm.nih.gov/22972905/" target="_blank" rel="noopener">felt they had more of it</a>.</p>
+  <p>Put those side by side and you get the wish behind this piece: if AI hands us back two hours, give one away.</p>
+  <h3>Everything you see is code</h3>
+  <p>There is no footage, stock art or recorded music in this piece. The lights, the tune and every frame of the film were written as code with Claude Opus 5.6.</p>
+  <p id="cl"></p>
+  <pre id="code" tabindex="0"></pre>
+  <ul>
+    <li>The lights: 173,820 points, moved by the graphics chip in your own device, from a single HTML file.</li>
+    <li>The music: “Auld Lang Syne”, turned into sound by a short Python script.</li>
+    <li>The film: 1,620 frames, each one calculated from its moment in time.</li>
+    <li>The model: Anthropic released Claude Opus 5.6 and Claude Sonnet 5.6 on 21 December 2026. <a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener">Anthropic says</a> Opus 5.6 is much better than Opus 5.5 at building simulations and visualisations, and at creating its own images and videos.</li>
+    <li>At TCS: in June 2026, TCS and Anthropic <a href="https://www.anthropic.com/news/tcs-anthropic-partnership" target="_blank" rel="noopener">announced a partnership</a> that will provide Claude to 50,000 TCS employees across 56 countries.</li>
+  </ul>
+  <p><a href="https://github.com/learnermaker/tcs-xmas-newyear" target="_blank" rel="noopener">Read all the code on GitHub</a></p>
+  <button class="go" onclick="mk.close()">Close</button>
 </dialog>
 <audio id="aud" src="music.mp3" loop preload="none"></audio>
 
@@ -223,7 +251,7 @@ const LINES=[[.25,4.9,'One colleague gave an hour.'],
  [31.2,36.4,'It enriched 12.96 million lives.'],
  [37,41.9,'In 2027, AI will get better at listening, at context, and at picturing what comes next.'],
  [42.3,46,'May it give us more time for each other.'],
- [47,54.1,'Merry Christmas, and a happy new year.','Who gets your first hour?','Source: TCS Integrated Annual Report 2025-26 (HOPE volunteering, year to March 2026). 1,073 years = 9.4 million hours ÷ 8,760. Trends: Gartner, 2027. A personal greeting; views are my own.']];
+ [47,54.1,'Merry Christmas, and a happy new year.','Who gets your first hour?','Source: TCS Integrated Annual Report 2025-26 (HOPE volunteering, year to March 2026). 1,073 years = 9.4 million hours ÷ 8,760. Trends: Gartner, 2027. A personal greeting; views are my own.\nEvery light, note and frame is code, written with Claude Opus 5.6.']];
 function count(t){return t<4.9?0:Math.max(1,N*Math.pow(ss(4.6,10.2,t),4))}
 function lit(t){return ss(23.6,28.6,t)}
 function renderAt(t){
@@ -236,7 +264,7 @@ function renderAt(t){
   if(t>=33)P.yaw=0;
   draw(t);
   let h='',s='',n='',o=0;for(const[x,y,H,U='',Z='']of LINES)if(t>=x&&t<y){h=typeof H=='function'?H(t):H;s=typeof U=='function'?U(t):U;n=Z;o=ss(x,x+.45,t)*(y>DUR?1:1-ss(y-.4,y,t))}
-  type(h,s,n);document.querySelector('main').style.opacity=o}
+  type(h,s,n);$('by').hidden=!n;document.querySelector('main').style.opacity=o}
 
 /* ---------- interactive ---------- */
 const WISHES=[['AI is learning to listen to how we speak. May we listen to each other just as closely.','speech reasoning models'],
@@ -252,9 +280,10 @@ function go(n,b=n){ // move to scene n, morphing the lights into shape b
   P.a=P.b;P.b=b;P.m=0;mStart=clock;mLen=still?.01:n==4&&P.a>3.5?2.6:4.2;
   from={yaw:P.yaw,pitch:P.pitch,dist:P.dist};spin=spinV=tilt=0;scene=n;view()}
 function view(){
+  $('by').hidden=scene!=4;
   if(scene==0){type('One colleague gave an hour.','Press and hold to see who joined.');el('<button class="go" id="h">Hold to gather the lights</button>');
     const h=$('h');h.onpointerdown=e=>{hold=true};h.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();hold=true}};h.onkeyup=()=>hold=false;h.onblur=()=>hold=false;h.oncontextmenu=e=>e.preventDefault();
-    h.onclick=e=>{if(e.detail===0&&!hold)gather=1}} // assistive tech clicks without a press
+    h.onclick=e=>{if(e.detail===0&&!hold)gather=2}} // assistive tech clicks without a press
   if(scene==1){type('Every light here is one TCS volunteer.','173,820 of them, one light each. Drag to turn the tree.');el('<button class="go">See it from above</button>');$('act').firstChild.onclick=()=>go(2)}
   if(scene==2){P.lit=0;el('<label><span>Move outwards through the rings</span><input type="range" min="0" max="107" value="0"></label><button class="go" hidden>Let it ripple out</button>');
     const r=$('act').querySelector('input'),b=$('act').querySelector('button');
@@ -295,6 +324,9 @@ cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.point
 cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x;if(scene==1&&mStart<0){spin+=dx*.008;spinV=clamp(dx*.4,-4,4);tilt=clamp(tilt+(e.clientY-drag.y)*.004,-.08,.7)}drag={x:e.clientX,y:e.clientY}};
 addEventListener('pointerup',()=>{hold=false;drag=null});addEventListener('pointercancel',()=>{hold=false;drag=null});
 $('src').onclick=()=>$('dlg').showModal();
+// Shows the running source itself, so the panel can never drift from what is on screen
+const MADE=[['the falling snow',VS,'if(s<.5)'],['the shape of the tree','const coneR='+coneR,'coneR'],['the growth rings',VS,'floor(r*107.'],['the ripples',VS,'float wave('],['the name in light',VS,'if(aS.w<.55)']];
+$('how').onclick=()=>{const[n,c,k]=MADE[scene];$('cl').textContent='This line of code draws '+n+' behind this panel:';$('code').textContent=c.split('\n').find(l=>l.includes(k)).trim();$('mk').showModal()};
 $('snd').onclick=async()=>{const a=$('aud');a.volume=.7;try{a.paused?await a.play():a.pause()}catch{$('snd').textContent='Sound unavailable';return}$('snd').textContent=a.paused?'Turn sound on':'Turn sound off';$('snd').setAttribute('aria-pressed',!a.paused)};
 
 const ready=Promise.race([document.fonts.load('800 100px "Anek Latin"','2027').then(()=>document.fonts.load('600 80px "Anek Latin"')),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(()=>{
