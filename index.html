@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>One hour</title>
+<meta name="description" content="173,820 lights, one for each TCS volunteer. A Christmas and New Year experience about the gift of time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Anek: drawn in Mumbai by Ek Type, as one family across ten Indian scripts -->
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+<style>
+:root{--snow:#fff6e8;--candle:#ffcb74;--night:#101a4a;--plum:#3a1f55}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--snow);font-family:"Anek Latin",Candara,"Trebuchet MS",sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+main{position:fixed;inset:0;pointer-events:none;padding:max(6.6vh,28px) 7.4vw max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+h1{margin:0;font-weight:600;font-stretch:88%;font-size:min(7.7vw,8.2vh);line-height:1.04;letter-spacing:-.012em;text-wrap:balance;max-width:15em;text-shadow:0 0 .5em rgba(16,20,66,.55)}
+#sub{margin:.65em 0 0;font-size:max(17px,min(3.5vw,2.9vh));line-height:1.35;max-width:32em;min-height:1.35em;text-shadow:0 0 .6em rgba(16,20,66,.8)}
+#act{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#act>*{pointer-events:auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.go{background:var(--candle);color:#2b1744;font-weight:700;font-size:18px;padding:15px 26px 12px;border-radius:99px;touch-action:none;user-select:none;-webkit-user-select:none}
+.quiet{font-size:17px;padding:13px 8px;text-decoration:underline;text-underline-offset:.25em}
+input[type=text]{background:rgba(16,20,66,.6);border:2px solid var(--candle);border-radius:99px;padding:13px 22px 10px;font-size:18px;width:min(300px,100%)}
+input::placeholder{color:#e4d6e6}
+label{font-size:17px;display:grid;gap:8px;width:min(420px,100%)}
+input[type=range]{width:100%;accent-color:var(--candle);height:28px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+footer{display:flex;gap:20px;font-size:15px;margin-top:14px;flex-wrap:wrap}
+footer button{pointer-events:auto;padding:8px 0;text-decoration:underline;text-underline-offset:.25em}
+dialog{max-width:min(620px,92vw);max-height:86vh;border:0;border-radius:18px;padding:30px;background:var(--snow);color:#2b1744;font-size:17px;line-height:1.45}
+dialog::backdrop{background:rgba(16,20,66,.75)}
+dialog h2{margin:0 0 .5em;font-size:28px;font-stretch:88%}dialog a{color:#7b1f4b}dialog li{margin:.55em 0}dialog ul{padding-left:1.1em}
+[hidden]{display:none!important}
+@media (min-aspect-ratio:1/1){main{padding-left:6vw}h1{font-size:min(4.7vw,9vh);max-width:9.5em}#sub{font-size:max(18px,1.5vw);max-width:25em}}
+.film #act,.film footer{display:none}
+.film main{padding:84px 80px 70px}
+.film h1{font-size:88px}.film #sub{font-size:42px}
+#note{display:none}.film #note{display:block;margin:auto 0 0;font-size:26px;line-height:1.35;text-shadow:0 0 12px #2b1744}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="173,820 points of light, one for each TCS volunteer"></canvas>
+<main>
+  <div aria-live="polite"><h1 id="say"></h1><p id="sub"></p></div>
+  <p id="note"></p>
+  <div id="act"></div>
+  <footer><button id="snd" aria-pressed="false">Turn sound on</button><button id="src">Where the numbers come from</button></footer>
+</main>
+<dialog id="dlg" aria-labelledby="dt">
+  <h2 id="dt">Where the numbers come from</h2>
+  <ul>
+    <li>173,820 volunteers, over 9.4 million hours and 12.96 million lives enriched, all in the year to 31 March 2026: TCS HOPE programme, <a href="https://on.tcs.com/Annual-Report-2026" target="_blank" rel="noopener">TCS Integrated Annual Report 2025-26</a>.</li>
+    <li>1,073 years is simple arithmetic: 9.4 million hours, divided by the 8,760 hours in a year. The tree has 107 rings, so each stands for about ten years.</li>
+    <li>The technology trends are named in Gartner’s Top 10 Strategic Technology Trends for 2027, as <a href="https://www.networkworld.com/article/4238030/gartners-top-tech-trends-for-2027-expand-and-constrain-ai-capabilities.html" target="_blank" rel="noopener">reported by Network World</a>. The wishes are the author’s own.</li>
+    <li>The tune is “Auld Lang Syne”, a traditional melody, newly arranged for this piece.</li>
+  </ul>
+  <p>This is a personal greeting from a TCS employee, not an official TCS publication. Names you type stay on your device.</p>
+  <button class="go" onclick="dlg.close()">Close</button>
+</dialog>
+<audio id="aud" src="music.m4a" loop preload="none"></audio>
+
+<script>
+const N=173820, RINGS=107, YEARS=1073, FILM=new URLSearchParams(location.search).has('film');
+const $=id=>document.getElementById(id), cv=$('c'), fmt=n=>Math.round(n).toLocaleString('en-US');
+const gl=cv.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true});
+if(!gl){$('say').textContent='This piece needs WebGL.';$('sub').textContent='Turn on hardware acceleration, or open it in another browser.';throw Error('no webgl')}
+// Seeded, so every render worker draws the same lights
+let seed=1968;const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const TAU=Math.PI*2, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)}, mix=(a,b,k)=>a+(b-a)*k;
+
+/* ---------- shapes ---------- */
+const S=new Float32Array(N*4),T=new Float32Array(N*3),C=new Float32Array(N*3),G=new Float32Array(N*3),I=new Float32Array(N);
+const coneR=y=>{const t=(y+1)/2,tier=(t*7)%1;return (1-t)*.74*(1.12-.34*tier)+.012};
+const branches=[...Array(1500)].map((_,i)=>{const y=-1+2*(1-Math.sqrt(1-R()*.9995));return{y,a:i*2.39996,r:coneR(y)*(.86+R()*.2)}});
+const baubles=[...Array(66)].map((_,i)=>{const y=-.95+1.75*(1-Math.sqrt(1-(i+.5)/66*.98));return{y,a:i*2.39996+1,r:coneR(y)*.97,c:i%3}});
+const berry=[1,.2,.26],gold=[1,.72,.3],ice=[.78,.9,1];
+for(let i=0;i<N;i++){
+  I[i]=i;for(let k=0;k<4;k++)S[i*4+k]=R();
+  const q=R();let p,c;
+  if(q<.7){ // needles along drooping branches
+    const b=branches[R()*1500|0],u=Math.sqrt(R()),r=b.r*u,w=.034*(1.15-u*.6),l=.55+.6*u;
+    p=[Math.cos(b.a)*r+(R()-.5)*w,b.y-.17*b.r*u*u+(R()-.5)*w*.9,Math.sin(b.a)*r+(R()-.5)*w];
+    const f=R();c=f<.07?[.95,1,.92]:[.07*l+.10*f,(.50+.30*f)*l,(.24+.12*f)*l];
+  }else if(q<.84){ // garland
+    const u=1-Math.sqrt(R()),y=-.96+1.9*u,a=u*TAU*8.5,r=(1-(y+1)/2)*.70+.014,j=.012;
+    p=[Math.cos(a)*r+(R()-.5)*j,y-.05*r+(R()-.5)*j,Math.sin(a)*r+(R()-.5)*j];c=gold.map(v=>v*(.65+.6*R()));
+  }else if(q<.975){ // baubles
+    const b=baubles[R()*66|0],z=R()*2-1,a=R()*TAU,s=Math.sqrt(1-z*z),d=.034*(1.1-b.y*.3);
+    p=[Math.cos(b.a)*b.r+s*Math.cos(a)*d,b.y-.07+z*d,Math.sin(b.a)*b.r+s*Math.sin(a)*d];const sh=.35+.85*Math.pow((z+1)/2,1.5);c=[berry,gold,ice][b.c].map(v=>v*sh);
+  }else{ // light on the ground
+    const r=Math.sqrt(R())*1.05,a=R()*TAU;p=[Math.cos(a)*r,-1.09,Math.sin(a)*r];c=[.4,.42,.7];
+  }
+  T.set(p,i*3);C.set(c,i*3);
+  // growth rings: uneven like real wood, every ring closed
+  const k=1+Math.floor(RINGS*Math.sqrt(R())),a=R()*TAU,r0=k/RINGS;
+  const wob=1+.035*Math.sin(a*2+1+r0*1.5)+.022*Math.sin(a*3+r0*3)+.009*Math.sin(a*7+r0*9);
+  const r=(r0+(R()+R()-1)*.0021)*wob*.95;G.set([Math.cos(a)*r,Math.sin(a)*r,r0],i*3);
+}
+T.set([0,1.0,0],0);G.set([0,0,0],0);S.set([.5,.5,.5,0],0);
+
+/* ---------- gl ---------- */
+const SHAPES=`
+uniform float uTime,uTw;uniform vec4 uDrop[4];
+float wave(vec2 p){float r=length(p);float h=sin(r*15.-uTime*2.4)*exp(-r*.42);
+ for(int i=0;i<4;i++){float d=distance(p,uDrop[i].xy),g=uTime-uDrop[i].z;if(g>0.&&g<7.)h+=1.5*sin(d*20.-g*9.)*exp(-d*1.2-g*.55)*smoothstep(g*.62,g*.62-.35,d);}
+ return h;}`;
+const VS=`precision highp float;
+attribute float aI;attribute vec4 aS;attribute vec3 aT,aC,aG;attribute vec2 aX,aY;
+uniform float uA,uB,uM,uCount,uLit,uPx,uF,uAsp,uDist,uTwinkle,uTouch;uniform vec2 uRot,uShift;
+varying vec3 vC;varying float vHero;
+${SHAPES}
+vec3 col;float sz;
+vec3 water(){float r=.03+8.*pow(aS.x,1.7)+34.*pow(aS.x,9.),a=6.28318*aS.y;vec2 p=vec2(cos(a),sin(a))*r;float h=wave(p);
+ float crest=pow(clamp(.5+.5*h,0.,1.),2.5);float path=exp(-abs(p.x)/(.10+.10*max(0.,-p.y)))*step(p.y,.9);
+ float gl=pow(.5+.5*sin(uTime*3.+aS.z*90.),6.);
+ col=mix(vec3(.18,.32,.72),vec3(.75,.88,1.),crest)*(.22+.95*crest)+vec3(1.,.62,.3)*path*(.35+1.8*gl);sz=1.+crest*.7;return vec3(p.x,h*.045,p.y);}
+vec3 word(vec2 x){
+ if(aS.w<.55){float tw=.55+.45*sin(uTime*(1.+2.*aS.y)+aS.z*60.);col=mix(vec3(1.,.80,.58),vec3(1.,.97,.95),aS.x)*(.42+.5*tw*tw);sz=.8+.7*aS.y*aS.y;
+  return vec3(x.x,x.y,(aS.z-.5)*.05);}
+ if(aS.w<.73){float y=x.y;col=vec3(1.,.55,.36)*.34*exp(-y*1.1);sz=1.;
+  return vec3(x.x+sin(y*34.+uTime*2.)*.022*(1.+y),-y*.8,.02);}
+ return water();}
+vec3 shape(float s){
+ col=aC;sz=1.;
+ if(s<.5){vec3 p=vec3((aS.x-.5)*6.,mod(aS.z*4.4-uTime*(.13+.13*aS.w),4.4)-2.2,(aS.y-.5)*5.6);
+  p.x+=sin(uTime*.5+aS.w*20.)*.09;col=mix(vec3(.62,.76,1.),vec3(1.,.86,.62),step(.6,aS.w))*.62;sz=.8+aS.w*.8;
+  if(aI<.5)p=vec3(sin(uTime*.7)*.05,.02+sin(uTime*1.1)*.035,0.);return p;}
+ if(s<1.5){float tw=sin(uTime*(1.2+aS.y*2.5)+aS.z*70.);col=aC*(1.02+uTwinkle*tw);sz=1.02+.5*step(.93,aS.x);return aT;}
+ if(s<2.5){float r=aG.z,on=smoothstep(uLit+.004,uLit-.004,r),edge=exp(-abs(r-uLit)*70.)*step(.005,uLit)*step(uLit,.999);
+  float n=floor(r*107.+.5),band=.5+.5*sin(n*2.4)*sin(n*.31+1.);band*=band;vec3 w=mix(vec3(.80,.30,.20),vec3(1.,.80,.42),band);
+  col=mix(vec3(.20,.24,.55)*.55,w*(.42+1.0*band),on)+vec3(1.,.9,.7)*edge*.9;sz=.8+.25*band;return vec3(aG.x,0.,aG.y);}
+ if(s<3.5)return water();
+ return s<4.5?word(aX):word(aY);}
+void main(){
+ bool hero=aI<.5;
+ vec3 a=shape(uA),ca=col;float sa=sz;vec3 b=shape(uB),cb=col;float sb=sz;
+ float d=(uB>.5&&uB<1.5)?(aT.y+1.1)*.22+aS.w*.08:aS.w*.42;if(hero)d=.3;
+ float k=smoothstep(d,d+.56,uM);
+ vec3 p=mix(a,b,k);float mid=sin(k*3.14159);
+ if(!hero)p+=mid*.24*vec3(sin(aS.x*40.+uTime+k*3.),sin(aS.y*40.+k*4.),cos(aS.z*40.+uTime+k*3.));
+ vC=mix(ca,cb,k);float s=mix(sa,sb,k);
+ if(hero){
+  vec3 hp=mix(uA<.5?a:uA<1.5?aT:vec3(0.,0.,uA>3.5?-90.:0.),uB<.5?b:uB<1.5?aT:vec3(0.,0.,uB>3.5?-90.:0.),k);p=hp;
+ }
+ p.xz=mat2(cos(uRot.x),-sin(uRot.x),sin(uRot.x),cos(uRot.x))*p.xz;
+ p.yz=mat2(cos(uRot.y),sin(uRot.y),-sin(uRot.y),cos(uRot.y))*p.yz;
+ float tree=(uB>.5&&uB<1.5?k:0.)+(uA>.5&&uA<1.5?1.-k:0.);vC*=mix(1.,mix(.10,1.12,smoothstep(-.16,.22,p.z)),tree*cos(uRot.y));
+ float w=uDist-p.z;
+ gl_Position=vec4(p.x*uF/uAsp+uShift.x*w,p.y*uF+uShift.y*w,0.,w);
+ float px=uPx*s*7.6/max(w,.1);
+ vC*=smoothstep(.25,1.1,w);
+ if(hero){px=uPx*mix(uA<.5?260.:150.,uB<.5?260.:uB>3.5?420.:150.,k)*(1.+.05*sin(uTime*2.))*(1.+uTouch*.25);vC=vec3(1.,.80,.48);}
+ else{float vis=step(aI,uCount);if(vis<.5||w<.2)gl_Position=vec4(9.,9.,9.,1.);
+  float lim=uPx*11.;if(px>lim){px=lim;}
+  float mn=1.35;if(px<mn){vC*=px*px/(mn*mn);px=mn;}}
+ gl_PointSize=px;vHero=hero?1.:0.;}`;
+const FS=`precision mediump float;varying vec3 vC;varying float vHero;
+void main(){vec2 q=gl_PointCoord*2.-1.;float r=length(q);if(r>1.)discard;
+ float a=vHero>.5?.95*exp(-r*r*260.)+.42*exp(-r*7.5)*(1.-r)+.16*pow(1.-r,2.5)+.35*exp(-abs(q.x)*85.-abs(q.y)*7.)+.35*exp(-abs(q.y)*85.-abs(q.x)*7.):pow(1.-r,1.4)*1.15;
+ gl_FragColor=vec4(vC*a,1.);}`;
+const BV=`attribute vec2 aP;varying vec2 v;void main(){v=aP;gl_Position=vec4(aP,0.,1.);}`;
+const BF=`precision highp float;varying vec2 v;uniform float uF,uAsp,uDay,uTime,uGlow;uniform vec2 uRot,uShift;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.55);}
+void main(){vec2 q=(v-uShift);vec3 d=normalize(vec3(q.x*uAsp/uF,q.y/uF,-1.));
+ float e=d.y*cos(uRot.y)-(-d.z)*sin(uRot.y);          // elevation of this view ray
+ float az=d.x;
+ vec3 n=mix(vec3(.225,.115,.33),vec3(.045,.085,.27),smoothstep(-.12,.42,e));
+ n=mix(n,vec3(.035,.06,.21),smoothstep(-.02,-.5,e));
+ vec3 m=mix(vec3(1.,.60,.38),vec3(.72,.27,.42),smoothstep(0.,.13,e));m=mix(m,vec3(.27,.17,.45),smoothstep(.1,.32,e));m=mix(m,vec3(.10,.13,.38),smoothstep(.28,.62,e));
+ vec3 wtr=mix(vec3(.50,.23,.40),vec3(.09,.10,.32),smoothstep(0.,-.22,e));m=mix(wtr,m,smoothstep(-.004,.004,e));
+ vec3 c=mix(n,m*.86,uDay);
+ c+=uDay*vec3(1.,.55,.25)*.38*exp(-(az*az*7.+e*e*60.));
+ c+=uGlow*vec3(.34,.18,.10)*exp(-dot(q*vec2(uAsp,1.),q*vec2(uAsp,1.))*3.2);
+ c+=(h(gl_FragCoord.xy+fract(uTime)*61.)-.5)/90.;   // dither, or the gradients band after compression
+ gl_FragColor=vec4(c,1.);}`;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}}
+const PT=prog(VS,FS),BG=prog(BV,BF);
+const buf=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return b};
+const tri=buf(new Float32Array([-1,-1,3,-1,-1,3]));
+const words=[new Float32Array(N*2),new Float32Array(N*2)];
+const B=[['aI',1,buf(I)],['aS',4,buf(S)],['aT',3,buf(T)],['aC',3,buf(C)],['aG',3,buf(G)],['aX',2,buf(words[0])],['aY',2,buf(words[1])]];
+function setWord(slot,text){ // sample any script the device can draw
+  const k=document.createElement('canvas');k.width=1200;k.height=440;const x=k.getContext('2d',{willReadFrequently:true});
+  const font=s=>`800 ${s}px "Anek Latin",Candara,sans-serif`;let s=380;x.font=font(s);
+  s=Math.min(380,s*1120/x.measureText(text).width);x.font=font(s);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(text,600,235);
+  const d=x.getImageData(0,0,1200,440).data,px=[];let lo=440;
+  for(let i=3;i<d.length;i+=4)if(d[i]>120){px.push(i>>2);lo=Math.max(lo===440?0:lo,(i>>2)/1200|0)}
+  if(!px.length)return;
+  const w=words[slot];for(let i=0;i<N;i++){const q=px[R()*px.length|0];w[i*2]=((q%1200)+R()-600)/1200*2.4;w[i*2+1]=.10+(lo-(q/1200|0)+R())/1200*2.4}
+  gl.bindBuffer(gl.ARRAY_BUFFER,B[5+slot][2]);gl.bufferData(gl.ARRAY_BUFFER,w,gl.STATIC_DRAW)}
+
+/* ---------- one frame ---------- */
+const P={a:0,b:0,m:0,count:0,yaw:0,pitch:0,dist:4.2,day:0,lit:1,glow:0,sx:0,sy:-.16,tw:.3,touch:0};
+const drops=new Float32Array(16).fill(-99);
+function draw(t,W=cv.width,H=cv.height){
+  gl.viewport(0,0,W,H);const asp=W/H,f=2.2*Math.min(1,asp/.8);
+  const com=u=>{gl.uniform1f(u.uF,f);gl.uniform1f(u.uAsp,asp);gl.uniform1f(u.uTime,t);gl.uniform2f(u.uRot,P.yaw,P.pitch);gl.uniform2f(u.uShift,P.sx,P.sy)};
+  gl.disable(gl.BLEND);gl.useProgram(BG.p);com(BG.u);gl.uniform1f(BG.u.uDay,P.day);gl.uniform1f(BG.u.uGlow,P.glow);
+  for(let i=0;i<7;i++)gl.disableVertexAttribArray(i);
+  let l=gl.getAttribLocation(BG.p,'aP');gl.bindBuffer(gl.ARRAY_BUFFER,tri);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(PT.p);const u=PT.u;com(u);
+  for(const[n,v]of[['uA',P.a],['uB',P.b],['uM',P.m],['uCount',P.count],['uLit',P.lit],['uDist',P.dist],['uTwinkle',P.tw],['uTouch',P.touch],['uPx',Math.min(H/1350,W/1080)*(asp>1?1.15:1)]])gl.uniform1f(u[n],v);
+  gl.uniform4fv(u['uDrop[0]'],drops);
+  for(const[n,s,b]of B){l=gl.getAttribLocation(PT.p,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,0,0)}
+  gl.drawArrays(gl.POINTS,0,N)}
+const CAM=[{yaw:0,pitch:0,dist:4.2},{yaw:0,pitch:.1,dist:3.85},{yaw:0,pitch:Math.PI/2,dist:3.05},{yaw:0,pitch:.3,dist:3},{yaw:0,pitch:.115,dist:3.1}];
+const type=(h,s='',n='')=>{for(const[i,v]of[['say',h],['sub',s],['note',n]])if($(i).textContent!==v)$(i).textContent=v};
+
+/* ---------- film: every frame is a pure function of t ---------- */
+const DUR=54;
+const LINES=[[.25,4.9,'One colleague gave an hour.'],
+ [5.3,10.6,'Then others joined.',t=>fmt(count(t))+' volunteers'],
+ [11.4,18.6,'Every light here is one TCS volunteer.','173,820 of them, one light each.'],
+ [19.2,23.4,'In one year, they gave over 9.4 million hours.'],
+ [23.9,30.4,t=>fmt(YEARS*lit(t))+' years of time.','Each ring in this tree is about ten years.'],
+ [31.2,36.4,'It enriched 12.96 million lives.'],
+ [37,41.9,'In 2027, AI will get better at listening, at context, and at picturing what comes next.'],
+ [42.3,46,'May it give us more time for each other.'],
+ [47,54.1,'Merry Christmas, and a happy new year.','Who gets your first hour?','Source: TCS Integrated Annual Report 2025-26 (HOPE volunteering, year to March 2026). 1,073 years = 9.4 million hours ÷ 8,760. Trends: Gartner, 2027. A personal greeting; views are my own.']];
+function count(t){return t<4.9?0:Math.max(1,N*Math.pow(ss(4.6,10.2,t),4))}
+function lit(t){return ss(23.6,28.6,t)}
+function renderAt(t){
+  const cuts=[[10.4,15,0,1],[20.6,25,1,2],[30,34,2,3],[44,48.6,3,4]];let a=0,b=0,m=0;
+  for(const[s,e,x,y]of cuts)if(t>=s){a=x;b=y;m=clamp((t-s)/(e-s))}
+  const k=ss(0,1,m),c0=CAM[a],c1=CAM[b];
+  Object.assign(P,{a,b,m,count:count(t),pitch:mix(c0.pitch,c1.pitch,k),dist:mix(c0.dist,c1.dist,k)+(t<11?-.05*t:-.55*(1-ss(10.4,14,t))),
+    lit:t<30?lit(t):1,day:ss(36.5,47,t),glow:ss(11,15,t)*(1-ss(29,33,t)),sy:-.17,tw:.3});
+  P.yaw=t<10.4?0:(t-10.4)*.24*(1-ss(28,33,t));
+  if(t>=33)P.yaw=0;
+  draw(t);
+  let h='',s='',n='',o=0;for(const[x,y,H,U='',Z='']of LINES)if(t>=x&&t<y){h=typeof H=='function'?H(t):H;s=typeof U=='function'?U(t):U;n=Z;o=ss(x,x+.45,t)*(y>DUR?1:1-ss(y-.4,y,t))}
+  type(h,s,n);document.querySelector('main').style.opacity=o}
+
+/* ---------- interactive ---------- */
+const WISHES=[['AI is learning to listen to how we speak. May we listen to each other just as closely.','speech reasoning models'],
+ ['AI is learning to picture what happens next. May we picture something kind.','world models'],
+ ['AI is learning the context behind a question. May we ask for the story before the answer.','AI context platforms'],
+ ['AI agents are getting identities of their own. May every person behind the work be known by name.','AI agent identity'],
+ ['Some software will be made for a single moment. May the friendships behind it last for years.','disposable applications']];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scene=0,hold=false,gather=0,clock=0,spin=0,spinV=0,tilt=0,mStart=-1,mLen=1,from=null,wish=0,slot=4,drag=null,name='';
+const land=()=>innerWidth>=innerHeight;
+function el(html){$('act').innerHTML=html}
+function go(n,b=n){ // move to scene n, morphing the lights into shape b
+  P.a=P.b;P.b=b;P.m=0;mStart=clock;mLen=still?.01:n==4&&P.a>3.5?2.6:4.2;
+  from={yaw:P.yaw,pitch:P.pitch,dist:P.dist};spin=spinV=tilt=0;scene=n;view()}
+function view(){
+  if(scene==0){type('One colleague gave an hour.','Press and hold to see who joined.');el('<button class="go" id="h">Hold to gather the lights</button>');
+    const h=$('h');h.onpointerdown=e=>{hold=true};h.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();hold=true}};h.onkeyup=()=>hold=false;h.onblur=()=>hold=false;h.oncontextmenu=e=>e.preventDefault();
+    h.onclick=e=>{if(e.detail===0&&!hold)gather=1}} // assistive tech clicks without a press
+  if(scene==1){type('Every light here is one TCS volunteer.','173,820 of them, one light each. Drag to turn the tree.');el('<button class="go">See it from above</button>');$('act').firstChild.onclick=()=>go(2)}
+  if(scene==2){P.lit=0;el('<label><span>Move outwards through the rings</span><input type="range" min="0" max="107" value="0"></label><button class="go" hidden>Let it ripple out</button>');
+    const r=$('act').querySelector('input'),b=$('act').querySelector('button');
+    r.oninput=()=>{P.lit=r.value/RINGS;const y=Math.round(YEARS*P.lit);r.setAttribute('aria-valuetext',y+' years');
+      type(P.lit?fmt(y)+(y==1?' year':' years')+' of time.':'In one year, they gave over 9.4 million hours.',P.lit==1?'That is what 9.4 million hours adds up to.':'Each ring in this tree is about ten years.');b.hidden=P.lit<1};r.oninput()}
+  if(scene==3){P.lit=1;type('It enriched 12.96 million lives.','Tap the water for a wish about the year ahead.');el('<button class="quiet">Make a ripple</button><button class="go">Go to 2027</button>');
+    const[a,b]=$('act').children;a.onclick=()=>ripple((Math.random()-.5)*1.4,(Math.random()-.5)*1.2);b.onclick=()=>{setWord(0,'2027');slot=4;go(4,4)}}
+  if(scene==4){type('Who gets your first hour of 2027?','Write a name and the lights will spell it.');
+    el('<form style="display:contents"><input type="text" maxlength="14" aria-label="A name" placeholder="A name" autocomplete="off"><button class="go">Write it in light</button></form><button class="quiet" id="sv">Save as a picture</button><button class="quiet" id="again">Start again</button>');
+    $('act').querySelector('form').onsubmit=e=>{e.preventDefault();const v=$('act').querySelector('input').value.trim();if(!v||P.m<1)return;
+      name=v;slot=slot==4?5:4;setWord(slot-4,v);P.a=P.b;P.b=slot;P.m=0;mStart=clock;mLen=still?.01:2.6;from={...CAM[4]};type('My first hour of 2027 is for '+v+'.','Save the picture, then share who yours is for.')};
+    $('sv').onclick=save;$('again').onclick=()=>{gather=0;P.count=0;name='';go(0)}}}
+function ripple(x,z){const i=(ripple.i=((ripple.i??-1)+1)%4)*4;drops.set([x,z,clock,0],i);const w=WISHES[wish++%WISHES.length];type(w[0],'A 2027 trend named by Gartner: '+w[1]+'.')}
+function save(){
+  const W=1080,H=1350,k=Object.assign(document.createElement('canvas'),{width:W,height:H}),x=k.getContext('2d'),ow=cv.width,oh=cv.height,sx=P.sx,sy=P.sy;
+  cv.width=W;cv.height=H;P.sx=0;P.sy=-.17;draw(clock);x.drawImage(cv,0,0);cv.width=ow;cv.height=oh;P.sx=sx;P.sy=sy;draw(clock);
+  x.fillStyle='#fff6e8';x.shadowColor='#2b1744';x.shadowBlur=24;x.font='600 84px "Anek Latin",Candara,sans-serif';let y=150,line='';
+  for(const w of(name?`My first hour of 2027 is for ${name}.`:'Merry Christmas, and a happy new year.').split(' ')){if(x.measureText(line+w).width>900){x.fillText(line,80,y);y+=90;line=''}line+=w+' '}x.fillText(line,80,y);
+  x.font='400 34px "Anek Latin",Candara,sans-serif';x.fillText('Who gets yours?',80,1270);
+  k.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-first-hour-2027.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)})}
+function size(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;P.sx=land()?.36:0;P.sy=land()?0:-.1}
+let last=0;
+function tick(now){
+  const dt=Math.min(.25,(now-last)/1e3||0);last=now;clock+=still?dt*.25:dt;
+  if(mStart>=0){P.m=clamp((clock-mStart)/mLen);const k=ss(0,1,P.m),c=CAM[Math.min(scene,4)];P.yaw=mix(from.yaw,c.yaw,k);P.pitch=mix(from.pitch,c.pitch,k);P.dist=mix(from.dist,c.dist,k);if(P.m>=1)mStart=-1}
+  if(scene==0&&mStart<0){gather=clamp(gather+(hold?dt/4.5:-dt/9));P.count=gather>0?Math.max(1,N*gather**4):0;P.touch=mix(P.touch,hold?1:0,.1);
+    if(gather>0)type(gather<.12?'One colleague gave an hour.':'Then others joined.',fmt(Math.max(1,P.count))+(P.count<1.5?' volunteer':' volunteers'));
+    if(gather>=1){hold=false;P.count=N;P.touch=0;go(1)}}
+  if(scene==1&&mStart<0){if(!drag){spinV=mix(spinV,still?0:.16,.02);spin+=spinV*dt}P.yaw=spin;P.pitch=CAM[1].pitch+tilt}
+  const e=1-Math.exp(-dt*1.1);P.day=mix(P.day,scene==4?1:scene==3?.25:0,e);P.glow=mix(P.glow,scene==1||scene==2?1:0,e);
+  draw(clock);requestAnimationFrame(tick)}
+cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);if(scene==0)hold=true;
+  if(scene==3&&mStart<0){ // cast the tap onto the water plane
+    const asp=cv.width/cv.height,f=2.2*Math.min(1,asp/.8),nx=e.clientX/innerWidth*2-1-P.sx,ny=1-e.clientY/innerHeight*2-P.sy,s=Math.sin(P.pitch),c=Math.cos(P.pitch),dx=nx*asp/f,dy=ny/f,ry=dy*c-s,rz=-dy*s-c,q=-s*P.dist/ry;
+    if(ry<-.03)ripple(dx*q,c*P.dist+rz*q)}};
+cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x;if(scene==1&&mStart<0){spin+=dx*.008;spinV=clamp(dx*.4,-4,4);tilt=clamp(tilt+(e.clientY-drag.y)*.004,-.08,.7)}drag={x:e.clientX,y:e.clientY}};
+addEventListener('pointerup',()=>{hold=false;drag=null});addEventListener('pointercancel',()=>{hold=false;drag=null});
+$('src').onclick=()=>$('dlg').showModal();
+$('snd').onclick=async()=>{const a=$('aud');a.volume=.7;try{a.paused?await a.play():a.pause()}catch{$('snd').textContent='Sound unavailable';return}$('snd').textContent=a.paused?'Turn sound on':'Turn sound off';$('snd').setAttribute('aria-pressed',!a.paused)};
+
+const ready=Promise.race([document.fonts.load('800 100px "Anek Latin"','2027').then(()=>document.fonts.load('600 80px "Anek Latin"')),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(()=>{
+  setWord(0,'2027');
+  if(FILM){document.body.className='film';cv.width=1080;cv.height=1350;renderAt(0)}
+  else{size();addEventListener('resize',size);view();requestAnimationFrame(tick)}
+  return document.fonts.check('800 100px "Anek Latin"')});
+</script>
+</body>
+</html>
