@@ -10,6 +10,8 @@ Hold to gather the lights. Turn the tree. Look at it from above, where it become
 
 There is also a [54-second film](one-hour.mp4) made from the same code.
 
+The story behind it is in [this article](https://www.linkedin.com/pulse/173820-lights-how-i-made-christmas-tree-out-hours-jim-seelan-lo7vf).
+
 ## Who this is for
 
 - **People who work with impact, CSR or people data** and want a figure from a report to be felt, not just read.
@@ -47,3 +49,9 @@ It was written with Claude Opus 5.6, which Anthropic [released on 21 December 20
 - Typeface: Anek Latin by Ek Type. Tune: traditional.
 
 A personal project by a TCS employee. It is not an official TCS or Anthropic publication.
+
+## Status and licence
+
+Finished in December 2026. This repository is archived, so it won't change, but the site stays up and you are welcome to fork it.
+
+The code is under the [MIT licence](LICENSE). The licence doesn't cover the TCS name or the trend names, which belong to their owners.
