@@ -29,10 +29,15 @@ async function page(fn){
 const stills=process.argv.slice(2).map(Number);
 if(stills.length)await page(async s=>{for(const t of stills){const a=Date.now();fs.writeFileSync(path.join(out,`still-${t}.jpg`),await s(t));console.log(t+'s took '+(Date.now()-a)+'ms')}});
 else{
-  const total=FPS*DUR,t0=Date.now(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'onehour-f-'));
-  await Promise.all([...Array(WORKERS)].map((_,w)=>page(async s=>{for(let i=w;i<total;i+=WORKERS)fs.writeFileSync(path.join(tmp,String(i).padStart(5,'0')+'.jpg'),await s(i/FPS))})));
-  assert.equal(fs.readdirSync(tmp).length,total);console.log(total+' frames in '+((Date.now()-t0)/1e3|0)+'s');
-  await run('ffmpeg',['-y','-loglevel','error','-framerate',''+FPS,'-i',path.join(tmp,'%05d.jpg'),'-i',path.join(out,'music.wav'),'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf','17','-maxrate','14M','-bufsize','28M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-t',''+DUR,'-movflags','+faststart',path.join(root,'one-hour.mp4')]);
-  fs.rmSync(tmp,{recursive:true});
+  // Each worker streams its stretch of the film into its own encoder, so no frames touch the disk.
+  const total=FPS*DUR,t0=Date.now(),part=w=>path.join(out,`part-${w}.mp4`),cut=w=>Math.round(total*w/WORKERS);
+  await Promise.all([...Array(WORKERS)].map((_,w)=>page(async s=>{
+    const x=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-framerate',''+FPS,'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf','17','-maxrate','14M','-bufsize','28M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-video_track_timescale','15360',part(w)],{stdio:['pipe','inherit','inherit']});
+    const done=new Promise((ok,no)=>{x.on('exit',c=>c?no(Error('ffmpeg exit '+c)):ok());x.stdin.on('error',no)});
+    for(let i=cut(w);i<cut(w+1);i++)if(!x.stdin.write(await s(i/FPS)))await Promise.race([new Promise(r=>x.stdin.once('drain',r)),done]);
+    x.stdin.end();await done})));
+  const list=path.join(out,'parts.txt');fs.writeFileSync(list,[...Array(WORKERS)].map((_,w)=>`file 'part-${w}.mp4'`).join('\n'));
+  await run('ffmpeg',['-y','-loglevel','error','-f','concat','-i',list,'-i',path.join(out,'music.wav'),'-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-t',''+DUR,'-movflags','+faststart',path.join(root,'one-hour.mp4')]);
+  for(let w=0;w<WORKERS;w++)fs.rmSync(part(w));fs.rmSync(list);console.log(total+' frames in '+((Date.now()-t0)/1e3|0)+'s');
 }
 srv.close();process.exit(0);

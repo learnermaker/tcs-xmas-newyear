@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>One hour</title>
+<meta name="claude:search" content="An interactive Christmas and New Year greeting made of 173,820 points of light, one for each TCS volunteer. Hold to gather the lights into a tree, look at its rings from above, tap the water for wishes about technology in 2027, then write a name in light and save it as a picture. Night sky to sunrise, with music.">
 <meta name="description" content="173,820 lights, one for each TCS volunteer. A Christmas and New Year experience about the gift of time.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +16,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--snow);font-family:"Anek Latin",Candara,"Trebuchet MS",sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
-main{position:fixed;inset:0;pointer-events:none;padding:max(6.6vh,28px) 7.4vw max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+main{position:fixed;inset:0;pointer-events:none;padding:max(6.6vh,28px,calc(env(safe-area-inset-top) + 12px)) 7.4vw max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
 h1{margin:0;font-weight:600;font-stretch:88%;font-size:min(7.7vw,8.2vh);line-height:1.04;letter-spacing:-.012em;text-wrap:balance;max-width:15em;text-shadow:0 0 .5em rgba(16,20,66,.55)}
 #sub{margin:.65em 0 0;font-size:max(17px,min(3.5vw,2.9vh));line-height:1.35;max-width:32em;min-height:1.35em;text-shadow:0 0 .6em rgba(16,20,66,.8)}
 #act{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -61,7 +62,7 @@ dialog h2{margin:0 0 .5em;font-size:28px;font-stretch:88%}dialog a{color:#7b1f4b
   <p>This is a personal greeting from a TCS employee, not an official TCS publication. Names you type stay on your device.</p>
   <button class="go" onclick="dlg.close()">Close</button>
 </dialog>
-<audio id="aud" src="music.m4a" loop preload="none"></audio>
+<audio id="aud" src="music.mp3" loop preload="none"></audio>
 
 <script>
 const N=173820, RINGS=107, YEARS=1073, FILM=new URLSearchParams(location.search).has('film');
@@ -258,12 +259,12 @@ function view(){
   if(scene==2){P.lit=0;el('<label><span>Move outwards through the rings</span><input type="range" min="0" max="107" value="0"></label><button class="go" hidden>Let it ripple out</button>');
     const r=$('act').querySelector('input'),b=$('act').querySelector('button');
     r.oninput=()=>{P.lit=r.value/RINGS;const y=Math.round(YEARS*P.lit);r.setAttribute('aria-valuetext',y+' years');
-      type(P.lit?fmt(y)+(y==1?' year':' years')+' of time.':'In one year, they gave over 9.4 million hours.',P.lit==1?'That is what 9.4 million hours adds up to.':'Each ring in this tree is about ten years.');b.hidden=P.lit<1};r.oninput()}
+      type(P.lit?fmt(y)+(y==1?' year':' years')+' of time.':'In one year, they gave over 9.4 million hours.',P.lit==1?'That is what 9.4 million hours adds up to.':'Each ring in this tree is about ten years.');b.hidden=P.lit<1};b.onclick=()=>go(3);r.oninput()}
   if(scene==3){P.lit=1;type('It enriched 12.96 million lives.','Tap the water for a wish about the year ahead.');el('<button class="quiet">Make a ripple</button><button class="go">Go to 2027</button>');
     const[a,b]=$('act').children;a.onclick=()=>ripple((Math.random()-.5)*1.4,(Math.random()-.5)*1.2);b.onclick=()=>{setWord(0,'2027');slot=4;go(4,4)}}
   if(scene==4){type('Who gets your first hour of 2027?','Write a name and the lights will spell it.');
     el('<form style="display:contents"><input type="text" maxlength="14" aria-label="A name" placeholder="A name" autocomplete="off"><button class="go">Write it in light</button></form><button class="quiet" id="sv">Save as a picture</button><button class="quiet" id="again">Start again</button>');
-    $('act').querySelector('form').onsubmit=e=>{e.preventDefault();const v=$('act').querySelector('input').value.trim();if(!v||P.m<1)return;
+    $('act').querySelector('form').onsubmit=e=>{e.preventDefault();const v=$('act').querySelector('input').value.trim();if(!v)return;
       name=v;slot=slot==4?5:4;setWord(slot-4,v);P.a=P.b;P.b=slot;P.m=0;mStart=clock;mLen=still?.01:2.6;from={...CAM[4]};type('My first hour of 2027 is for '+v+'.','Save the picture, then share who yours is for.')};
     $('sv').onclick=save;$('again').onclick=()=>{gather=0;P.count=0;name='';go(0)}}}
 function ripple(x,z){const i=(ripple.i=((ripple.i??-1)+1)%4)*4;drops.set([x,z,clock,0],i);const w=WISHES[wish++%WISHES.length];type(w[0],'A 2027 trend named by Gartner: '+w[1]+'.')}
@@ -273,7 +274,9 @@ function save(){
   x.fillStyle='#fff6e8';x.shadowColor='#2b1744';x.shadowBlur=24;x.font='600 84px "Anek Latin",Candara,sans-serif';let y=150,line='';
   for(const w of(name?`My first hour of 2027 is for ${name}.`:'Merry Christmas, and a happy new year.').split(' ')){if(x.measureText(line+w).width>900){x.fillText(line,80,y);y+=90;line=''}line+=w+' '}x.fillText(line,80,y);
   x.font='400 34px "Anek Latin",Candara,sans-serif';x.fillText('Who gets yours?',80,1270);
-  k.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-first-hour-2027.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)})}
+  k.toBlob(async b=>{
+    if(window.claude?.use){const d=await claude.use('downloads');if(!d)return type($('say').textContent,'Saving is not available here. Take a screenshot instead.');return d.save({filename:'my-first-hour-2027.png',data:b}).catch(()=>{})} // Claude pages block plain downloads
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-first-hour-2027.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)})}
 function size(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;P.sx=land()?.36:0;P.sy=land()?0:-.1}
 let last=0;
 function tick(now){

@@ -52,7 +52,7 @@ N = len(L) + n
 wet = np.fft.irfft(np.fft.rfft(L, N, axis=0) * np.fft.rfft(ir, N, axis=0), N, axis=0)[: len(L)]
 mixd = (L + .38 * wet)[: SR * DUR]
 mixd *= np.clip((DUR - np.arange(len(mixd)) / SR) / 2.5, 0, 1)[:, None]
-mixd = np.tanh(mixd / np.abs(mixd).max() * 1.25); mixd *= .84 / np.abs(mixd).max()
+mixd = np.tanh(mixd / np.abs(mixd).max() * 1.25); mixd *= .56 / np.abs(mixd).max()
 with wave.open(str(pathlib.Path(__file__).with_name('music.wav')), 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mixd * 32767).astype('<i2').tobytes())
 print('melody ends at %.1fs of %ds' % (end, DUR))
